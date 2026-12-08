@@ -3134,7 +3134,19 @@ window.QuartoSupport = function () {
         drawChart();
         set('warn', '');
         set('source', practiceUsed ? 'These are made-up practice numbers.' : '');
-        if (!ok) { keys.forEach(function (k) { set(k, '?'); }); return; }
+        if (!ok) {
+          keys.forEach(function (k) { set(k, '?'); });
+          // Counts, totals and percentages can still be shown when chi-square cannot be calculated.
+          if (!isNaN(n)) {
+            var known = { a: a, b: b, c: c, d: d, r1: r1, r2: r2, k1: k1, k2: k2, n: n };
+            Object.keys(known).forEach(function (k) { set(k, known[k]); });
+            set('p1', r1 > 0 ? (100 * a / r1).toFixed(0) + '%' : 'no students');
+            set('p2', r2 > 0 ? (100 * c / r2).toFixed(0) + '%' : 'no students');
+            set('warn', 'Chi-square cannot be calculated: a whole row or column is zero.');
+            set('source', 'A whole row or column is zero, so chi-square cannot be calculated.');
+          }
+          return;
+        }
 
         var e = { a: r1 * k1 / n, b: r1 * k2 / n, c: r2 * k1 / n, d: r2 * k2 / n };
         var chi = 0;
